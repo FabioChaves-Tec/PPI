@@ -1,0 +1,51 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: ppi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ppi_precos
+      POSTGRES_USER: ppi_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-altere_esta_senha_segura}
+    volumes:
+      - ppi_pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ppi_app -d ppi_precos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ppi-redis
+    restart: unless-stopped
+    volumes:
+      - ppi_redis:/data
+
+  ppi-app:
+    build:
+      context: ../..
+      dockerfile: deploy/debian-proxmox/Dockerfile
+    container_name: ppi-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TZ: America/Boa_Vista
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PPI_SESSION_SECRET: ${PPI_SESSION_SECRET:-}
+      PPI_ADMIN_PASSCODE: ${PPI_ADMIN_PASSCODE:-}
+      PPI_DB_PATH: /app/data/ppi.sqlite
+    volumes:
+      - ppi_appdata:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ppi_pgdata:
+  ppi_redis:
+  ppi_appdata:

@@ -1,0 +1,6 @@
+{
+  "name": "Preço Público Inteligente – PPI",
+  "description": "Sistema inteligente de pesquisa e formação de preços públicos integrado ao PNCP para órgãos públicos de Roraima.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
