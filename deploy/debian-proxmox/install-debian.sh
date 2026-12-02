@@ -49,7 +49,7 @@ echo "Node ativo: $(node -v)"
 # 3. Instala dependencias e gera build de producao
 cd "${APP_DIR}"
 mkdir -p "${APP_DIR}/data"
-npm install
+npm install --legacy-peer-deps
 npm run build
 
 # 4. Cria .env preservando configuracoes existentes
